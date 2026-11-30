@@ -12,11 +12,10 @@ def zarr_get_dataset_name(z):
 
     :Returns:
 
-        `str`
-             The path or URI, such as
-             ``'/absolute/local/path/data.zarr'``,
-             ``'s3://my-bucket/data.zarr'``,
-             ``'https://example.com/data.zarr'``, ``'memory://'``.
+    `str`      The path or URI, such as
+    ``'/absolute/local/path/data.zarr'``,      ``
+    's3://my-bucket/data.zarr'``,
+    ``'https://example.com/data.zarr'``, ``'memory://'``.
 
     """
     import os

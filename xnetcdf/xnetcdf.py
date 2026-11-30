@@ -56,8 +56,7 @@ _printoptions = {"precision": 17, "floatmode": "maxprec"}
 class Mixin:
     """Mixin class for methods common to all classes.
 
-    Mixin class for methods common `Dimension`, `Variable`, and
-    `Group`.
+    Mixin class for methods common `Dimension`, `Variable`, and `Group`.
 
     """
 
@@ -1214,12 +1213,11 @@ class Group(Mixin, Mixin2, Mapping):
     def __getitem__(self, path):
         """Get a variable or group from its path.
 
-        Keys can be provided as an absolute path name or as a path
-        name that is relative to the root group. Relative path names
-        may include ``.`` and ``..`` elements to indicate positions in
-        the group hierarchy. Consecutive ``/`` characters are reduced
-        to a single ``/``, and a trailing ``/`` character is always
-        allowed.
+        Keys can be provided as an absolute path name or as a path name
+        that is relative to the root group. Relative path names may
+        include ``.`` and ``..`` elements to indicate positions in the
+        group hierarchy. Consecutive ``/`` characters are reduced to a
+        single ``/``, and a trailing ``/`` character is always allowed.
 
         """
         if path == "":
@@ -1321,13 +1319,12 @@ class Group(Mixin, Mixin2, Mapping):
 
         :Parameters:
 
-             Parameters *name*, *size*, and *isunlimited* are
-             identical those parameters for `Dimension.__init__`.
+        Parameters *name*, *size*, and *isunlimited* are identical those
+        parameters for `Dimension.__init__`.
 
         :Returns:
 
-            `Dimension`
-                The new dimension.
+        `Dimension`     The new dimension.
 
         """
         dimension = self.__Dimension(name, size, isunlimited, self)
@@ -1339,13 +1336,12 @@ class Group(Mixin, Mixin2, Mapping):
 
         :Parameters:
 
-             Parameters *name*, *grp*, and *grp_attrs* are identical
-             those parameters for `Group.__init__`.
+        Parameters *name*, *grp*, and *grp_attrs* are identical those
+        parameters for `Group.__init__`.
 
         :Returns:
 
-            `Group`
-                The new group.
+        `Group`     The new group.
 
         """
         group = self.__Group(name, self, self.root, grp, grp_attrs)
@@ -1357,13 +1353,12 @@ class Group(Mixin, Mixin2, Mapping):
 
         :Parameters:
 
-             Parameters *name*, *var*, *var_attrs*, and *shape* are
-             identical those parameters for `Variable.__init__`.
+        Parameters *name*, *var*, *var_attrs*, and *shape* are identical
+        those parameters for `Variable.__init__`.
 
         :Returns:
 
-            `Variable`
-                The new variable.
+        `Variable`     The new variable.
 
         """
         variable = self.__Variable(name, self, var, var_attrs, shape)
@@ -1873,7 +1868,7 @@ class Dataset(Group):
     internally to open a dataset on disk, it always uses
     ``decode_cf=False`` to prevent xarray's CF decoding from
     occurring, thereby removing the need to reverse it.
-    
+
     :Parameters:
 
         dataset:
@@ -2437,12 +2432,12 @@ class Dataset(Group):
     def close(self):
         """Close the dataset.
 
-        Closes the underlying netCDF dataset, but only if owned by
-        this `Dataset` instance.
+        Closes the underlying netCDF dataset, but only if owned by this
+        `Dataset` instance.
 
         :Returns:
 
-            `None`
+        `None`
 
         """
         if not self._owns_accessor:

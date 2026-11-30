@@ -897,7 +897,8 @@ def test_xnetcdf_Group__str__(data_dir):
     with xnetcdf.Dataset(dataset, backend="pyfive") as p:
         assert (
             str(p["/forecast"])
-            == """forecast: <xnetcdf.Group: /forecast, 1 dimension, 2 variables, 1 group>
+            ==\
+               """forecast: <xnetcdf.Group: /forecast, 1 dimension, 2 variables, 1 group>
     Dimensions:
         lon: <xnetcdf.Dimension: /forecast/lon, size=8, unlimited>
     Variables:
@@ -906,16 +907,18 @@ def test_xnetcdf_Group__str__(data_dir):
     Groups:
         model: <xnetcdf.Group: /forecast/model, 1 dimension, 3 variables, 0 groups>"""
         )
-
         assert (
             str(p["/forecast/model"])
-            == """model: <xnetcdf.Group: /forecast/model, 1 dimension, 3 variables, 0 groups>
+            ==\
+               """model: <xnetcdf.Group: /forecast/model, 1 dimension, 3 variables, 0 groups>
     Dimensions:
         lat: <xnetcdf.Dimension: /forecast/model/lat, size=5>
     Variables:
         lat_bnds: <xnetcdf.Variable: /forecast/model/lat_bnds, shape=(5, 2), dimensions=(/forecast/model/lat, /bounds2)>
         lat: <xnetcdf.Variable: /forecast/model/lat, shape=(5,), dimensions=(/forecast/model/lat,)>
         q: <xnetcdf.Variable: /forecast/model/q, shape=(5, 8), dimensions=(/forecast/model/lat, /forecast/lon)>"""
+
+
         )
 
 
@@ -925,7 +928,8 @@ def test_xnetcdf_Group_dump(data_dir):
     with xnetcdf.Dataset(dataset, backend="pyfive") as p:
         assert (
             p["/forecast"].dump(display=False)
-            == """forecast: <xnetcdf.Group: /forecast, 1 dimension, 2 variables, 1 group>
+            ==\
+               """forecast: <xnetcdf.Group: /forecast, 1 dimension, 2 variables, 1 group>
     Dimensions:
         lon: <xnetcdf.Dimension: /forecast/lon, size=8, unlimited>
     Variables:
@@ -993,7 +997,8 @@ def test_xnetcdf_Group_dump(data_dir):
 
         assert (
             p["/forecast/model"].dump(display=False)
-            == """model: <xnetcdf.Group: /forecast/model, 1 dimension, 3 variables, 0 groups>
+            ==\
+               """model: <xnetcdf.Group: /forecast/model, 1 dimension, 3 variables, 0 groups>
     Attributes:
         group_attr_1: np.int64(12)
         group_attr_2: 'bar'
@@ -1046,6 +1051,8 @@ def test_xnetcdf_Group_dump(data_dir):
                 uint32: np.uint32(49)
                 uint64: np.uint64(49)
                 uint8: np.uint8(49)"""
+
+
         )
 
 
@@ -1328,11 +1335,8 @@ def test_xnetcdf_ncdump(data_dir):
     with xnetcdf.Dataset(dataset, backend="pyfive") as p:
         # NOTE: Don't use a f-string here, other wise you have to
         #       escape all of the curly brackets.
-        assert (
-            p.ncdump(display=False)
-            == "netcdf "
-            + p.dataset_name
-            + """ {
+        assert p.ncdump(display=False) == "netcdf " + p.dataset_name +\
+                                                                       """ {
 dimensions:
      bounds2 = 2 ;
 variables:
@@ -1410,4 +1414,3 @@ group: forecast {
     } // group model
   } // group forecast
 }"""
-        )
