@@ -1411,3 +1411,25 @@ group: forecast {
   } // group forecast
 }"""
         )
+
+def test_xnetcdf_dictionary_attribute():
+    """Test various edge cases and error conditions."""
+    import xarray as xr
+
+    ds = xr.Dataset(
+        data_vars={
+            "temperature": (
+                ("x", "y"),
+                [[280.0, 281.5], [282.0, 283.5]],
+                {
+                    "units": "K",
+                    "custom_dict_attr": {"source": "model_a"},
+                },
+            )
+        },
+        coords={"x": [0, 1], "y": [0, 1]},
+    )
+
+    x = xnetcdf.Dataset(ds)
+    assert x['temperature'].attrs == {'units': 'K'}
+
