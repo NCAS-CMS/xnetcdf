@@ -91,7 +91,8 @@ select = [
 ]
 ignore = [
     # these should not be fixed
-    "E501",      # line too long with ruff-format --fix in it
+    # turn off E501 for now, to reinforce a constant pep8 line-length <80
+    # "E501",      # line too long with ruff-format --fix in it
     "F401",      # unused imports: some are really needed
     "F841",      # unused variables: some are really needed
     # we may want to fix these
