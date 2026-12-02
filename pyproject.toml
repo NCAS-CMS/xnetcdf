@@ -94,6 +94,7 @@ select = [
 ]
 ignore = [
     # these should not be fixed
+    "E501",      # line too long >79 chars; if exeeded ruff will complain
     "F401",      # unused imports: some are really needed
     "F841",      # unused variables: some are really needed
     # we may want to fix these
@@ -102,7 +103,6 @@ ignore = [
     "E722",      # bare except (1 error)
     "E711",      # None comparison (1 error)
 ]
-extend-select = ["E501"]
 future-annotations = true
 
 [tool.ruff.lint.flake8-annotations]

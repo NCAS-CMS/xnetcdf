@@ -51,3 +51,8 @@ repos:
           - 'types-PyYAML'
           - 'types-requests'
           - 'numpy'
+  - repo: https://github.com/hhatto/autopep8
+    rev: v2.3.2
+    hooks:
+      - id: autopep8
+        args: [--in-place, --max-line-length=79]
