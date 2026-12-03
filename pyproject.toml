@@ -83,6 +83,9 @@ exclude_lines = [
     "if TYPE_CHECKING:",
 ]
 
+[tool.ruff]
+line-length = 79
+
 [tool.ruff.lint]
 select = [
     "E",    # pycodestyle errors
@@ -91,6 +94,7 @@ select = [
 ]
 ignore = [
     # these should not be fixed
+    "E501",      # line too long >79 chars; if exeeded ruff will complain
     "F401",      # unused imports: some are really needed
     "F841",      # unused variables: some are really needed
     # we may want to fix these
@@ -100,9 +104,6 @@ ignore = [
     "E711",      # None comparison (1 error)
 ]
 future-annotations = true
-
-[tool.ruff.lint.pycodestyle]
-max-line-length = 150
 
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true

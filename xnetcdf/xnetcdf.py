@@ -61,7 +61,7 @@ class Mixin:
 
     """
 
-    __hash__ = None
+    __hash__ = None  # type: ignore
 
     # Quantum of indentation for the `dump` method
     __indent = "    "
@@ -276,8 +276,7 @@ class Mixin2:
             return self.attrs[name]
         except KeyError:
             raise AttributeError(
-                f"{self.__class__.__name__!r} object has no attribute "
-                f"{name!r}"
+                f"{self.__class__.__name__!r} object has no attribute {name!r}"
             )
 
     def ncattrs(self):
@@ -1787,7 +1786,7 @@ class Group(Mixin, Mixin2, Mapping):
 
 # Set __Group to `Group`, now that `Group` has been defined. This
 # references is used to create sub-groups in `Group._create_group`.
-Group._Group__Group = Group
+Group._Group__Group = Group  # type: ignore
 
 
 class Dataset(Group):
@@ -1873,7 +1872,7 @@ class Dataset(Group):
     internally to open a dataset on disk, it always uses
     ``decode_cf=False`` to prevent xarray's CF decoding from
     occurring, thereby removing the need to reverse it.
-    
+
     :Parameters:
 
         dataset:
