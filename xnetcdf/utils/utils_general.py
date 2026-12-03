@@ -1,6 +1,8 @@
 """General utilities."""
 
 import sys
+import warnings
+
 from os.path import expanduser, expandvars
 
 import numpy as np
@@ -164,6 +166,9 @@ def format_attr(attr, value, library):
 
     if isinstance(value, dict):
         # Non-netCDF-4 value type: return None
+        warnings.warn(
+            f"Ignoring dictionary-valued attribute {attr!r}", stacklevel=1
+        )
         return
 
     if np.isscalar(value):
