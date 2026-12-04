@@ -1430,6 +1430,8 @@ def test_xnetcdf_dictionary_attribute():
         coords={"x": [0, 1], "y": [0, 1]},
     )
 
-    x = xnetcdf.Dataset(ds)
+    with pytest.warns(UserWarning):
+        x = xnetcdf.Dataset(ds)
+
     assert x['temperature'].attrs == {'units': 'K'}
 
