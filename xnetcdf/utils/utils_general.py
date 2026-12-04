@@ -144,7 +144,7 @@ def format_attr(attr, value, library):
 
             The formatted attribute value according to netCDF-4. If
             the attribute value cannot be represented in netCDF-4
-            (e.g. because it is dictionary), then `None` is returned.
+            (e.g. because it is a dictionary), then `None` is returned.
 
     """
     # Handle strings/bytes immediately
