@@ -1412,6 +1412,7 @@ group: forecast {
 }"""
         )
 
+
 def test_xnetcdf_dictionary_attribute():
     """Test various edge cases and error conditions."""
     import xarray as xr
@@ -1433,4 +1434,4 @@ def test_xnetcdf_dictionary_attribute():
     with pytest.warns(UserWarning):
         x = xnetcdf.Dataset(ds)
 
-    assert x['temperature'].attrs == {'units': 'K'}
+    assert x["temperature"].attrs == {"units": "K"}
