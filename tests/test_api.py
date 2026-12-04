@@ -1432,4 +1432,3 @@ def test_xnetcdf_dictionary_attribute():
 
     x = xnetcdf.Dataset(ds)
     assert x['temperature'].attrs == {'units': 'K'}
-
