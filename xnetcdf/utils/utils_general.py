@@ -1,6 +1,8 @@
 """General utilities."""
 
 import sys
+import warnings
+
 from os.path import expanduser, expandvars
 
 import numpy as np
@@ -140,7 +142,9 @@ def format_attr(attr, value, library):
 
     :Returns:
 
-            The formatted attribute value according to netCDF-4.
+            The formatted attribute value according to netCDF-4. If
+            the attribute value cannot be represented in netCDF-4
+            (e.g. because it is a dictionary), then `None` is returned.
 
     """
     # Handle strings/bytes immediately
@@ -159,6 +163,13 @@ def format_attr(attr, value, library):
 
     if isinstance(value, str):
         return value
+
+    if isinstance(value, dict):
+        # Non-netCDF-4 value type: return None
+        warnings.warn(
+            f"Ignoring dictionary-valued attribute {attr!r}", stacklevel=1
+        )
+        return
 
     if np.isscalar(value):
         return value
@@ -248,12 +259,15 @@ def parse_attributes(obj, raw_attrs):
     """
     library = obj.backend_library
 
-    return {
+    attrs = {
         k: format_attr(k, v, library)
         for k, v in sorted(raw_attrs.items())
         if k not in _IGNORED_ATTRS and not k.startswith(_IGNORED_PREFIXES)
     }
+    # Remove None-valued attributes
+    attrs = {k: v for k, v in attrs.items() if v is not None}
 
+    return attrs
 
 def get_dimensions_from_defining_group(variable, dimension_names):
     """Get the source `Dimension` objects for a variable.

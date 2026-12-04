@@ -1,3 +1,11 @@
+Version 0.4.0
+-------------
+
+**2026-12-??**
+
+* Ignore a dictionary-valued attribute that has no netCDF-4
+  representation (https://github.com/NCAS-CMS/xnetcdf/issues/30)
+
 Version 0.3.0
 -------------
 
