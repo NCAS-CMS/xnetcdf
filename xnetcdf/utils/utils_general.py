@@ -269,6 +269,7 @@ def parse_attributes(obj, raw_attrs):
 
     return attrs
 
+
 def get_dimensions_from_defining_group(variable, dimension_names):
     """Get the source `Dimension` objects for a variable.
 
