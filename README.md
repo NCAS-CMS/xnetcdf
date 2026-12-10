@@ -7,7 +7,7 @@
 [![Anaconda-Server Badge](https://anaconda.org/conda-forge/xnetcdf/badges/version.svg)](https://anaconda.org/conda-forge/xnetcdf)
 
 
-# xnetcdf
+# xnetcdf with Harrier GR5
 
 ## [Read the documentation](https://xnetcdf.readthedocs.io)
 
