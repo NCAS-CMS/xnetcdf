@@ -57,3 +57,5 @@ jobs:
         run: |
           pytest -n 2 --cov --cov-branch --cov-report=xml
       - uses: codecov/codecov-action@v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_SECRET }}
