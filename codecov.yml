@@ -1,0 +1,8 @@
+codecov:
+  token: ${{ secrets.CODECOV_SECRET }} 
+coverage:
+  status:
+    project: off
+    patch:
+      default:
+        target: 100%
