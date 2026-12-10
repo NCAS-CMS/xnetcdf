@@ -1,5 +1,5 @@
 codecov:
-  token: 
+  token: ${{ secrets.CODECOV_SECRET }} 
 coverage:
   status:
     project: off
