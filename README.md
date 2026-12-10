@@ -7,7 +7,7 @@
 [![Anaconda-Server Badge](https://anaconda.org/conda-forge/xnetcdf/badges/version.svg)](https://anaconda.org/conda-forge/xnetcdf)
 
 
-# xnetcdf with Harrier GR5
+# xnetcdf
 
 ## [Read the documentation](https://xnetcdf.readthedocs.io)
 
@@ -207,6 +207,8 @@ Run the `pytest` test suite:
 $ cd xnetcdf
 $ pytest
 ```
+
+Test coverage is measured with [Codecov](https://app.codecov.io/gh/NCAS-CMS/xnetcdf).
 
 ### Documentation
 
