@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xnetcdf"
-description = "TODO"
+description = "xnetcdf is a Python open source library for representing datasets,in a variety of formats and accessed through diverse Python backends, with a common netCDF view."
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "BSD-3-Clause"}
@@ -108,13 +108,6 @@ future-annotations = true
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true
 ignore-fully-untyped = true
-# turn these on at a later stage
-# [tool.ruff.lint.isort]
-# known-first-party = ["xnetcdf"]
-# [tool.ruff.lint.pydocstyle]
-# convention = "numpy"
-# [tool.ruff.lint.pylint]
-# max-args = 7
 
 [tool.mypy]
 # See https://mypy.readthedocs.io/en/stable/config_file.html
