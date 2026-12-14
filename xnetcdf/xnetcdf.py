@@ -25,6 +25,7 @@ from .utils import (
     xarray_parse_group_structure,
     xarray_read,
     zarr_parse_group_structure,
+    zarr_parse_options,
     zarr_read,
 )
 
@@ -2053,55 +2054,57 @@ class Dataset(Group):
             Keyword arguments that are passed to `zarr.open` when
             opening a dataset with the ``'zarr'`` backend. Setting to
             `None` (the default) is equivalent to providing an empty
-            dictionary. The keyword argument ``mode='r'`` is always
-            automatically applied, even when not provided, and can't
-            be set to a different value. The ``store`` argument can
-            not be provided.
+            dictionary. The options are in separate sections, each
+            specified with the following keys:
 
-        zarr_dimension_search: `str`, optional
-            How to interpret a Zarr or Kerchunk dataset dimension name
-            that contains no group-separator characters, such as
-            ``dim`` (as opposed to ``group/dim``, ``/group/dim``,
-            ``../dim``, etc.). Ignored for other dataset types.
+            * ``'open'``: A `dict` of keyword arguments that are
+              passed to `zarr.open`. The keyword argument ``mode='r'``
+              is always automatically applied, even when not provided,
+              and can't be set to a different value. The ``store``
+              argument can not be provided.
 
-            For a Zarr or Kerchunk dataset, setting this parameter may
-            be necessary for the correct interpretation of the dataset
-            in the event that its dimensions are named inconsistently
-            with CF conventions (section 2.7 Groups).
+            * ``'cf_mapping'``: A `dict` of options for the
+              interpretation of the dataset.
 
-            The *zarr_dimension_search* parameter must be one of:
+              The ``'dimension_search'`` key specifies how to
+              interpret a Zarr or Kerchunk dataset dimension name that
+              contains no group-separator characters (such as ``dim``;
+              as opposed to ``group/dim``, ``/group/dim``, ``../dim``,
+              etc.), and may take the following values:
 
-            * ``'closest_ancestor'``
+              * ``'closest_ancestor'``: This is the default and is the
+                behaviour defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is the
+                same as the dimension with the same name and size in
+                an ancestor group, if one exists. If multiple such
+                dimensions exist, then the correspondence is with the
+                dimension in the ancestor group that is **closest** to
+                the sub-group (i.e. that is furthest away from the
+                root group).
 
-              This is the default and is the behaviour defined by the
-              CF conventions (section 2.7 Groups).
+              * ``'furthest_ancestor'``: This behaviour is different
+                to that defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is the
+                same as the one with the same name and size in an
+                ancestor group, if one exists. If multiple such
+                dimensions exist, then the correspondence is with the
+                dimension in the ancestor group that is **furthest
+                away** from the sub-group (i.e. that is closest to the
+                root group).
 
-              Assume that the sub-group dimension is the same as the
-              dimension with the same name and size in an ancestor
-              group, if one exists. If multiple such dimensions exist,
-              then the correspondence is with the dimension in the
-              ancestor group that is **closest** to the sub-group
-              (i.e. that is furthest away from the root group).
+              * ``'local'``: This behaviour is different to that
+                defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is
+                different to any with the same name and size in all
+                ancestor groups.
 
-            * ``'furthest_ancestor'``
+            For example: ``{'open': {'storage_options': {'anon':
+            True}}, 'cf_mapping': {'dimension_search': 'local'}}``
 
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              one with the same name and size in an ancestor group, if
-              one exists. If multiple such dimensions exist, then the
-              correspondence is with the dimension in the ancestor
-              group that is **furthest away** from the sub-group
-              (i.e. that is closest to the root group).
-
-            * ``'local'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is different to any
-              with the same name and size in all ancestor groups.
+        zarr_dimension_search: `str` or `None`, optional
+            Deprecated at version NEXTVERSION. Use
+            ``zarr_options={'cf_mapping': {'dimension_search': ...}}``
+            instead.
 
         verbose: `int`, optional
             Set the verbosity. If *verbose* is ``0`` there is no
@@ -2124,7 +2127,7 @@ class Dataset(Group):
         scipy_options=None,
         xarray_options=None,
         zarr_options=None,
-        zarr_dimension_search="closest_ancestor",
+        zarr_dimension_search=None,
         verbose=0,
         netcdf_file_options=None,
     ):
@@ -2146,6 +2149,10 @@ class Dataset(Group):
         read_options = {}
         if pyfive_options:
             read_options["pyfive"] = pyfive_options
+
+        zarr_options, zarr_dimension_search = zarr_parse_options(
+            zarr_options, zarr_dimension_search
+        )
 
         if zarr_options:
             read_options["zarr"] = zarr_options
