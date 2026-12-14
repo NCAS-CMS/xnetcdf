@@ -890,7 +890,7 @@ def test_unencode_cf_datatree_subtree(data_dir):
         )
 
 
-def test_grib_grid_1(data_dir):
+def test_grfive_1(data_dir):
     """Test the dump of a GRIB dataset."""
     with xnetcdf.Dataset(data_dir / "tuv_pl.grib") as p:
         assert (
@@ -976,7 +976,7 @@ def test_grib_grid_1(data_dir):
                 param: 'u'
                 paramId: 131
                 standard_name: 'eastward_wind'
-                units: 'meter / second'
+                units: 'm.s**-1'
         v: <xnetcdf.Variable: /v, shape=(6, 7, 12), dimensions=(/level, /latitude, /longitude)>
             Attributes:
                 _FillValue: np.float64(9.969209968386869e+36)
@@ -985,5 +985,5 @@ def test_grib_grid_1(data_dir):
                 param: 'v'
                 paramId: 132
                 standard_name: 'northward_wind'
-                units: 'meter / second'"""
+                units: 'm.s**-1'"""
         )
