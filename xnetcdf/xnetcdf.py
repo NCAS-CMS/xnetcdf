@@ -2181,7 +2181,7 @@ class Dataset(Group):
                 backend = (backend,)
             else:
                 backend = tuple(backend)
-                
+
             if "netcdf_file" in backend:
                 warnings.warn(
                     "Backend 'netcdf_file' was deprecated at version 0.4.0. "

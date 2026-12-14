@@ -1262,6 +1262,7 @@ def test_xnetcdf_zarr_dimension_search(data_dir):
         with xnetcdf.Dataset(dataset, zarr_dimension_search=strategy) as p:
             assert p.backend_api == "zarr"
 
+
 def test_xnetcdf_netcdf_file_options_deprecated(data_dir):
     """Test netcdf_file_options is recast to scipy_options."""
     dataset = data_dir / "test1.nc3"
@@ -1279,6 +1280,7 @@ def test_xnetcdf_netcdf_file_options_deprecated(data_dir):
                 netcdf_file_options={},
                 scipy_options={},
             )
+
 
 def test_xnetcdf_Group_getncattr(data_dir):
     """Test Group.getncattr."""
