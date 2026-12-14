@@ -6,8 +6,8 @@ Installation
 The only dependency required to run the software, besides Python, is
 `numpy` (version 2.0.0 or later).
 
-However, each of the backend libraries `pyfive`, 
-`netCDF4`, `zarr`, `umfive`, `scipy.io.netcdf_file`, `xarray`, and
+However, each of the backend libraries `pyfive`,
+`netCDF4`, `zarr`, `umfive`, `scipy`, `xarray`, and
 `h5py` can only be used if it is installed. It is not a problem, in
 general, if a backend library is not installed -- it just reduces the
 size of the pool of backends that are available for reading a dataset.

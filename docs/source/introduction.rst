@@ -33,7 +33,7 @@ dataset:
 - `zarr`
 - `umfive`
 - `netCDF4`
-- `scipy.io.netcdf_file`
+- `scipy`
 - `h5py`
 - `xarray`
 
@@ -56,7 +56,7 @@ supported backends (shown in brackets) are:
   (`pyfive`, `zarr`, `netCDF4`, `h5py`, `xarray`)
 - `netCDF-3
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`netCDF4`, `scipy.io.netcdf_file`)
+  (`netCDF4`, `scipy`)
 - `Zarr v3
   <https://zarr-specs.readthedocs.io/en/latest/specs.html>`_
   (`zarr`, `xarray`)
