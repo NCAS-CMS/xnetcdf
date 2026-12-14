@@ -332,7 +332,7 @@ def zarr_parse_options(options, dimension_search=None):
     ``zarr_dimension_search`` parameter of `xnetcdf.Dataset`), and a
     flat dictionary of `zarr.open` keywords.
 
-    versionadded:: NEXTVERSION
+    versionadded:: 0.4.0
 
     :Parameters:
 

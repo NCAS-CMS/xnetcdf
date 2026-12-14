@@ -2102,7 +2102,7 @@ class Dataset(Group):
             True}}, 'cf_mapping': {'dimension_search': 'local'}}``
 
         zarr_dimension_search: `str` or `None`, optional
-            Deprecated at version NEXTVERSION. Use
+            Deprecated at version 0.4.0. Use
             ``zarr_options={'cf_mapping': {'dimension_search': ...}}``
             instead.
 
