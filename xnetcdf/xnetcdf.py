@@ -1928,28 +1928,27 @@ class Dataset(Group):
             object, then that backend must be one of the backends
             identified by the *backend* parameter.
 
-            Performance may be improved by specifying a backend
-            library, as this reduces or removes unsuccessful dataset
-            read attempts, which can be expensive, especially for
-            remote datasets.
-
             The available backends, and the formats they would
             typically read by default (even though are some backends
             can read more other formats, too), are:
 
-            =================  ======================  ===================
-            Backend            Library                 Dataset formats
-            =================  ======================  ===================
-            ``'pyfive'``       `pyfive`                netCDF-4
-            ``'zarr'``         `zarr`                  Zarr v3, Zarr v2,
-                                                       Kerchunk
-            ``'umfive'``       `umfive`                PP, fields file
-            ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
-            ``'scipy'``        `scipy`                 netCDF-3
-            ``'grfive'``       `grfive`                GRIB
-            ``'xarray'``       `xarray`                Kerchunk
-            ``'h5py'``         `h5py`                  netCDF-4
-            =================  ======================  ===================
+            ============  ========  =========================
+            Backend       Library   Dataset formats
+            ============  ========  =========================
+            ``'pyfive'``  `pyfive`  netCDF-4
+            ``'zarr'``    `zarr`    Zarr v3, Zarr v2, Kerchunk
+            ``'umfive'``  `umfive`  PP, fields file
+            ``'netCDF4'`` `netCDF4  netCDF-4, netCDF-3
+            ``'scipy'``   `scipy`   netCDF-3
+            ``'grfive'``  `grfive`  GRIB
+            ``'xarray'``  `xarray`  Kerchunk
+            ``'h5py'``    `h5py`    netCDF-4
+            ============  ========  =========================
+
+            Performance may be improved by specifying a backend
+            library, as this reduces or removes unsuccessful dataset
+            read attempts, which can be expensive, especially for
+            remote datasets.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
@@ -2009,6 +2008,8 @@ class Dataset(Group):
             always automatically applied, even when not provided, and
             can't be set to a different value. The ``filename``
             argument can not be provided.
+
+            .. versionadded:: 0.4.0
 
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`
@@ -2112,7 +2113,7 @@ class Dataset(Group):
             True}}, 'cf_mapping': {'dimension_search': 'local'}}``
 
         zarr_dimension_search: `str` or `None`, optional
-            Deprecated at version NEXTVERSION. Use
+            Deprecated at version 0.4.0. Use
             ``zarr_options={'cf_mapping': {'dimension_search': ...}}``
             instead.
 

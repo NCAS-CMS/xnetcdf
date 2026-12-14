@@ -6,7 +6,7 @@ from .utils_general import get_dataset_name_and_protocol, get_library
 def grfive_read(dataset, options):
     """Read a dataset with `grfive`.
 
-    .. versionadded:: NEXTVERSION
+    .. versionadded:: 0.4.0
 
     :Parameters:
 

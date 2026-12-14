@@ -29,13 +29,13 @@ package "xnetcdf stack" {
         + formats:  **netCDF-4** | **netCDF-3** | **Zarr v3** | **Zarr v2** | **GRIB** | **PP** | **Fields File** | **Icechunk** | **Kerchunk**
         + definitions: Path | File object | Directory object | backend library object
     }
-    
+
     class pyfive {
         + formats: **netCDF-4**
         + definitions: Path | File object
-       
+
     }
-    class zarr <<external>> {   
+    class zarr <<external>> {
         + formats: **Zarr v3** | **Zarr v2** | **Icechunk** | **Kerchunk**
         + definitions: Path | Directory object
     }
@@ -50,22 +50,18 @@ package "xnetcdf stack" {
     class scipy {
         + formats: **netCDF-3**
         + definitions: Path | File object
-	
     }
     class grfive {
         + formats: **GRIB**
         + definitions: Path | File object
-	
     }
     class xarray {
         + formats: **Kerchunk**
         + definitions: Path
-	
     }
     class h5py  {
         + formats: **netCDF-4**
         + definitions: Path | File object
-	
     }
 
     note as N1
@@ -77,20 +73,20 @@ package "xnetcdf stack" {
 	(even though the backend may
 	support others).
     end note
-    
+
     note as N2
 	By default, **xnetcdf** attempts to open a dataset using
 	the backends in the boxes below, starting with **pyfive**
 	and proceeding from left to right until the dataset is
 	opened. However, this can overridden by explicitly
 	specifying an ordering of one or more backends.
-    end note  
-   
+    end note
+
     N2 . xnetcdf
     N2 .[hidden]. pyfive
 
     xnetcdf . N1
-    
+
     xnetcdf --> pyfive
     xnetcdf --> zarr
     pyfive -[hidden]- zarr

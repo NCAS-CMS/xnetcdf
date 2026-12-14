@@ -43,7 +43,7 @@ dataset:
 - `zarr`
 - `umfive`
 - `netCDF4`
-- `scipy.io.netcdf_file`
+- `scipy`
 - `grfive` (GRIB)
 - `xarray`
 - `h5py`
@@ -65,7 +65,7 @@ supported backends (shown in brackets) are:
 - [netCDF-4](https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html)
   (`pyfive`, `zarr`, `netCDF4`, `h5py`, `xarray`)
 - [netCDF-3](https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html)
-  (`netCDF4`, `scipy.io.netcdf_file`)
+  (`netCDF4`, `scipy`)
 - [Zarr v3](https://zarr-specs.readthedocs.io/en/latest/specs.html)
   (`zarr`, `xarray`)
 - [Zarr v2](https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html)
