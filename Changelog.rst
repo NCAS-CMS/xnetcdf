@@ -5,6 +5,8 @@ Version 0.4.0
 
 * Ignore a dictionary-valued attribute that has no netCDF-4
   representation (https://github.com/NCAS-CMS/xnetcdf/issues/30)
+* Rename the ``'netcdf_file'`` backend to ``'scipy'``
+  (https://github.com/NCAS-CMS/xnetcdf/issues/40)
 
 Version 0.3.0
 -------------

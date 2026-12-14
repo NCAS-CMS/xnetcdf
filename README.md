@@ -43,7 +43,7 @@ dataset:
 - `zarr`
 - `umfive`
 - `netCDF4`
-- `scipy.io.netcdf_file`
+- `scipy`
 - `h5py`
 - `xarray`
 
@@ -64,7 +64,7 @@ supported backends (shown in brackets) are:
 - [netCDF-4](https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html)
   (`pyfive`, `zarr`, `netCDF4`, `h5py`, `xarray`)
 - [netCDF-3](https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html)
-  (`netCDF4`, `scipy.io.netcdf_file`)
+  (`netCDF4`, `scipy`)
 - [Zarr v3](https://zarr-specs.readthedocs.io/en/latest/specs.html)
   (`zarr`, `xarray`)
 - [Zarr v2](https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html)
@@ -149,7 +149,7 @@ The only dependency required run the software, besides Python, is
 `numpy`.
 
 However, each of the backend libraries `pyfive`, `netCDF4`, `zarr`,
-`scipy.io.netcdf_file`, `xarray`, `umfive`, and `h5py` can only be
+`scipy`, `xarray`, `umfive`, and `h5py` can only be
 used if it also installed. It is not a problem, in general, if a
 backend library is not installed, as it just reduces the size of the
 pool of backends that are available for reading a dataset.

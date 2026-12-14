@@ -1,3 +1,5 @@
+import warnings
+
 from collections.abc import Mapping
 from itertools import chain
 from math import prod
@@ -13,10 +15,10 @@ from .utils import (
     hdf5_parse_group_structure,
     netCDF4_parse_group_structure,
     netCDF4_read,
-    netcdf_file_close,
-    netcdf_file_dtype,
-    netcdf_file_parse_group_structure,
-    netcdf_file_read,
+    scipy_close,
+    scipy_dtype,
+    scipy_parse_group_structure,
+    scipy_read,
     parse_attributes,
     pyfive_read,
     umfive_read,
@@ -38,12 +40,15 @@ _read_functions = {
     "zarr": zarr_read,
     "umfive": umfive_read,
     "netCDF4": netCDF4_read,
-    "netcdf_file": netcdf_file_read,
+    "scipy": scipy_read,
     "h5py": h5py_read,
     "xarray": xarray_read,
 }
 
-backends = tuple(_read_functions)
+# Include 'netcdf_file' to ease the transition to 'scipy' for upstream
+# libraries. 'netcdf_file' will still work (for now), but using it
+# will trigger a deprecation warning.
+backends = tuple(_read_functions) + ("netcdf_file",)
 """Supported backends available for accessing datasets, in the order in
 which access is attempted."""
 
@@ -84,7 +89,7 @@ class Mixin:
             `str`
                 The name of the backend API, one of ``'pyfive'``,
                 ``'zarr'``, ``'umfive'``, ``'netCDF4'``,
-                ``'netcdf_file'``, ``'h5py'``, and ``'xarray'``.
+                ``'scipy'``, ``'h5py'``, and ``'xarray'``.
 
         """
         return self.root._backend_api
@@ -554,10 +559,10 @@ class Variable(Mixin, Mixin2):
         """Return a subspace of the data array defined by indices."""
         array = self._var[indices]
         match self.backend_api:
-            case "netcdf_file":
+            case "scipy":
                 # Need to copy the numpy array returned by
-                # scipy.io.netcdf_file with mmap=True. See the
-                # comments in `netcdf_file_close` for details.
+                # `scipy.io.netcdf_file` with mmap=True. See the
+                # comments in `scipy_close` for details.
                 array = array.copy()
             case "xarray":
                 # Get the numpy array from the Dask array
@@ -646,7 +651,7 @@ class Variable(Mixin, Mixin2):
                     elif chunks is not None:
                         chunks = tuple(chunks)
 
-                case "netcdf_file":
+                case "scipy":
                     chunks = None
 
                 case "zarr":
@@ -723,8 +728,8 @@ class Variable(Mixin, Mixin2):
                 ):
                     dtype = self._var.dtype
 
-                case "netcdf_file":
-                    dtype = netcdf_file_dtype(self)
+                case "scipy":
+                    dtype = scipy_dtype(self)
 
                 case _:
                     raise NotImplementedError(
@@ -919,7 +924,7 @@ class Variable(Mixin, Mixin2):
                     else:
                         chunking = list(chunks)
 
-                case "netcdf_file":
+                case "scipy":
                     chunking = None
 
                 case _:
@@ -1034,7 +1039,7 @@ class Variable(Mixin, Mixin2):
                         for ndim in self._var.get_dims()
                     ]
 
-                case "netcdf_file":
+                case "scipy":
                     dimensions = self.root.dimensions
                     dims = [dimensions[dim] for dim in self._var.dimensions]
 
@@ -1418,8 +1423,8 @@ class Group(Mixin, Mixin2, Mapping):
             case "netCDF4":
                 netCDF4_parse_group_structure(self)
 
-            case "netcdf_file":
-                netcdf_file_parse_group_structure(self)
+            case "scipy":
+                scipy_parse_group_structure(self)
 
             case "zarr":
                 zarr_parse_group_structure(self)
@@ -1913,7 +1918,7 @@ class Dataset(Group):
             By default *backend* is `None`, which is equivalent to
             providing the ordered sequence of backends:
 
-            ``('pyfive', 'zarr' 'umfive', 'netCDF4', 'netcdf_file',
+            ``('pyfive', 'zarr' 'umfive', 'netCDF4', 'scipy',
             'h5py', 'xarray')``
 
             If the dataset is given as a (subclass of a) backend
@@ -1928,18 +1933,18 @@ class Dataset(Group):
             The available backends, and the formats they can read,
             are:
 
-            =================  ======================  ===================
-            Backend            Library                 Dataset formats
-            =================  ======================  ===================
-            ``'pyfive'``       `pyfive`                netCDF-4
-            ``'zarr'``         `zarr`                  Zarr, Kerchunk
-            ``'umfive'``       `umfive`                PP, fields file
-            ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
-            ``'netcdf_file'``  `scipy.io.netcdf_file`  netCDF-3
-            ``'h5py'``         `h5py`                  netCDF-4
-            ``'xarray'``       `xarray`                netCDF-4, netCDF-3,
-                                                       Zarr, Kerchunk
-            =================  ======================  ===================
+            =============  ======================  ===================
+            Backend        Library                 Dataset formats
+            =============  ======================  ===================
+            ``'pyfive'``   `pyfive`                netCDF-4
+            ``'zarr'``     `zarr`                  Zarr, Kerchunk
+            ``'umfive'``   `umfive`                PP, fields file
+            ``'netCDF4'``  `netCDF4`               netCDF-4, netCDF-3
+            ``'scipy'``    `scipy.io.netcdf_file`  netCDF-3
+            ``'h5py'``     `h5py`                  netCDF-4
+            ``'xarray'``   `xarray`                netCDF-4, netCDF-3,
+                                                   Zarr, Kerchunk
+            =============  ======================  ===================
 
             Note that the `xarray` library is itself an interface to
             other backends.
@@ -2003,15 +2008,20 @@ class Dataset(Group):
             not provided, and can't be set to a different value. The
             ``filename`` argument can not be provided.
 
-        netcdf_file_options: `dict` or `None`, optional
+        scipy_options: `dict` or `None`, optional
             Keyword arguments that are passed to
             `scipy.io.netcdf_file` when opening a dataset with the
-            ``'netcdf_file'`` backend. Setting to `None` (the default)
-            is equivalent to providing an empty dictionary. The
-            keyword arguments ``mode='r'`` and ``mmap=True`` are
-            always automatically applied, even when not provided, and
-            can't be set to different values. The ``filename``
-            argument can not be provided.
+            ``'scipy'`` backend. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary. The keyword
+            arguments ``mode='r'`` and ``mmap=True`` are always
+            automatically applied, even when not provided, and can't
+            be set to different values. The ``filename`` argument can
+            not be provided.
+
+        netcdf_file_options: `dict` or `None`, optional
+            Deprecated at version 0.4.0. Use *scipy_options*
+            instead. If set, then a warning is issued and the value
+            is recast to *scipy_options*. It is an error to set both.
 
         h5py_options: `dict` or `None`, optional
             Keyword arguments that are passed to `h5py.File` when
@@ -2111,13 +2121,28 @@ class Dataset(Group):
         umfive_options=None,
         h5py_options=None,
         netCDF4_options=None,
-        netcdf_file_options=None,
+        scipy_options=None,
         xarray_options=None,
         zarr_options=None,
         zarr_dimension_search="closest_ancestor",
         verbose=0,
+        netcdf_file_options=None,
     ):
         # Options for the different backend read functions
+        if netcdf_file_options is not None:
+            warnings.warn(
+                "netcdf_file_options was deprecated at version 0.4.0. "
+                "Use scipy_options instead",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            if scipy_options is not None:
+                raise ValueError(
+                    "Can't set both netcdf_file_options and scipy_options"
+                )
+
+            scipy_options = netcdf_file_options
+
         read_options = {}
         if pyfive_options:
             read_options["pyfive"] = pyfive_options
@@ -2134,8 +2159,8 @@ class Dataset(Group):
         if netCDF4_options:
             read_options["netCDF4"] = netCDF4_options
 
-        if netcdf_file_options:
-            read_options["netcdf_file"] = netcdf_file_options
+        if scipy_options:
+            read_options["scipy"] = scipy_options
 
         if h5py_options:
             read_options["h5py"] = h5py_options
@@ -2154,6 +2179,21 @@ class Dataset(Group):
             # Restrict the reading to selected backends
             if isinstance(backend, str):
                 backend = (backend,)
+            else:
+                backend = tuple(backend)
+
+            if "netcdf_file" in backend:
+                warnings.warn(
+                    "Backend 'netcdf_file' was deprecated at version 0.4.0. "
+                    "Use backend 'scipy' instead",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                # Change 'netcdf_file' to 'scipy' for now (see the
+                # definition of `xnetcdf.backends`).
+                backend = tuple(
+                    "scipy" if b == "netcdf_file" else b for b in backend
+                )
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}
@@ -2447,8 +2487,8 @@ class Dataset(Group):
         if not self._owns_accessor:
             return
 
-        if self.backend_api == "netcdf_file":
-            netcdf_file_close(self)
+        if self.backend_api == "scipy":
+            scipy_close(self)
         else:
             try:
                 self._grp.close()

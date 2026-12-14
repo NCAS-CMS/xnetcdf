@@ -1263,6 +1263,25 @@ def test_xnetcdf_zarr_dimension_search(data_dir):
             assert p.backend_api == "zarr"
 
 
+def test_xnetcdf_netcdf_file_options_deprecated(data_dir):
+    """Test netcdf_file_options is recast to scipy_options."""
+    dataset = data_dir / "test1.nc3"
+    with pytest.warns(DeprecationWarning, match="scipy_options"):
+        with xnetcdf.Dataset(
+            dataset, backend="scipy", netcdf_file_options={"version": 1}
+        ) as p:
+            assert p.backend_api == "scipy"
+
+    with pytest.raises(ValueError, match="Can't set both"):
+        with pytest.warns(DeprecationWarning):
+            xnetcdf.Dataset(
+                dataset,
+                backend="scipy",
+                netcdf_file_options={},
+                scipy_options={},
+            )
+
+
 def test_xnetcdf_Group_getncattr(data_dir):
     """Test Group.getncattr."""
     dataset = data_dir / "test.nc"
