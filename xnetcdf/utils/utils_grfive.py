@@ -34,10 +34,6 @@ def grfive_read(dataset, options):
     """
     import grfive
 
-    # The options are passed unchanged to grfive.File, which
-    # validates them
-    kwargs = dict(options or {})
-
     dataset_name = ""
     protocol = -1
 
@@ -59,7 +55,7 @@ def grfive_read(dataset, options):
         dataset, dataset_name, protocol = get_dataset_name_and_protocol(
             dataset
         )
-        nc = grfive.File(dataset, mode="r", **kwargs)
+        nc = grfive.File(dataset, mode="r", **options)
 
         library = grfive
         owns_accessor = True

@@ -10,7 +10,7 @@ from .utils_general import (
 )
 
 
-_ZARR_SECTIONS = ("open", "mapping")
+_ZARR_SECTIONS = ("open", "cf_mapping")
 _ZARR_MAPPING_KEYS = ("dimension_search",)
 _DEFAULT_DIMENSION_SEARCH = "closest_ancestor"
 
@@ -343,7 +343,7 @@ def zarr_parse_options(options, dimension_search=None):
 
         options: `dict` or `None`
             The ``zarr_options``, with any of the sections ``'open'``
-            and ``'mapping'``. See `xnetcdf.Dataset`.
+            and ``'cf_mapping'``. See `xnetcdf.Dataset`.
 
         dimension_search: `str` or `None`
             The deprecated ``zarr_dimension_search``, or `None` if it
@@ -386,32 +386,32 @@ def zarr_parse_options(options, dimension_search=None):
 
         sections[name] = dict(section)
 
-    mapping = sections["mapping"]
-    unknown = sorted(set(mapping).difference(_ZARR_MAPPING_KEYS))
+    cf_mapping = sections["cf_mapping"]
+    unknown = sorted(set(cf_mapping).difference(_ZARR_MAPPING_KEYS))
     if unknown:
         raise ValueError(
-            f"Invalid zarr_options['mapping'] key(s) {unknown}. "
+            f"Invalid zarr_options['cf_mapping'] key(s) {unknown}. "
             f"Valid keys are {_ZARR_MAPPING_KEYS}"
         )
 
     if dimension_search is not None:
         warnings.warn(
             "The zarr_dimension_search parameter is deprecated. Use "
-            "zarr_options={'mapping': {'dimension_search': ...}} instead",
+            "zarr_options={'cf_mapping': {'dimension_search': ...}} instead",
             DeprecationWarning,
             stacklevel=3,
         )
-        if "dimension_search" in mapping:
+        if "dimension_search" in cf_mapping:
             raise ValueError(
                 "Can't set both zarr_dimension_search and "
-                "zarr_options['mapping']['dimension_search']"
+                "zarr_options['cf_mapping']['dimension_search']"
             )
 
-        mapping["dimension_search"] = dimension_search
+        cf_mapping["dimension_search"] = dimension_search
 
     return (
         sections["open"],
-        mapping.get("dimension_search", _DEFAULT_DIMENSION_SEARCH),
+        cf_mapping.get("dimension_search", _DEFAULT_DIMENSION_SEARCH),
     )
 
 

@@ -2164,6 +2164,7 @@ class Dataset(Group):
         zarr_options, zarr_dimension_search = zarr_parse_options(
             zarr_options, zarr_dimension_search
         )
+
         if zarr_options:
             read_options["zarr"] = zarr_options
 

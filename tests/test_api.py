@@ -1273,19 +1273,19 @@ def test_xnetcdf_zarr_dimension_search(data_dir):
     dataset = data_dir / "test.zarr3"
     # Test different search strategies
     for strategy in ["closest_ancestor", "furthest_ancestor", "local"]:
-        options = {"mapping": {"dimension_search": strategy}}
+        options = {"cf_mapping": {"dimension_search": strategy}}
         with xnetcdf.Dataset(dataset, zarr_options=options) as p:
             assert p.backend_api == "zarr"
             assert p._zarr_dimension_search == strategy
 
         # The input is not modified
-        assert options == {"mapping": {"dimension_search": strategy}}
+        assert options == {"cf_mapping": {"dimension_search": strategy}}
 
     with xnetcdf.Dataset(dataset) as p:
         assert p._zarr_dimension_search == "closest_ancestor"
 
     with pytest.raises(ValueError, match="Invalid zarr_options"):
-        xnetcdf.Dataset(dataset, zarr_options={"mapping": {"x": "local"}})
+        xnetcdf.Dataset(dataset, zarr_options={"cf_mapping": {"x": "local"}})
 
 
 def test_xnetcdf_zarr_deprecated_options(data_dir):
@@ -1305,7 +1305,7 @@ def test_xnetcdf_zarr_deprecated_options(data_dir):
             xnetcdf.Dataset(
                 dataset,
                 zarr_dimension_search="local",
-                zarr_options={"mapping": {"dimension_search": "local"}},
+                zarr_options={"cf_mapping": {"dimension_search": "local"}},
             )
 
 
