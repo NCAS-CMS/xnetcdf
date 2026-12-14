@@ -2179,7 +2179,9 @@ class Dataset(Group):
             # Restrict the reading to selected backends
             if isinstance(backend, str):
                 backend = (backend,)
-
+            else:
+                backend = tuple(backend)
+                
             if "netcdf_file" in backend:
                 warnings.warn(
                     "Backend 'netcdf_file' was deprecated at version 0.4.0. "
@@ -2192,9 +2194,6 @@ class Dataset(Group):
                 backend = tuple(
                     "scipy" if b == "netcdf_file" else b for b in backend
                 )
-
-            else:
-                backends = tuple(_read_functions)
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}
