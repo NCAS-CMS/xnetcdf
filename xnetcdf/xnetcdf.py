@@ -3,6 +3,7 @@ import warnings
 from collections.abc import Mapping
 from itertools import chain
 from math import prod
+from pathlib import Path
 
 import numpy as np
 
@@ -2200,7 +2201,7 @@ class Dataset(Group):
             read_functions = _read_functions
         else:
             # Restrict the reading to selected backends
-            if isinstance(backend, str):
+            if isinstance(backend, (str, Path)):
                 backend = (backend,)
             else:
                 backend = tuple(backend)
@@ -2214,9 +2215,9 @@ class Dataset(Group):
                 )
                 # Change 'netcdf_file' to 'scipy' for now (see the
                 # definition of `xnetcdf.backends`).
-                backend = [
+                backend = tuple(
                     "scipy" if b == "netcdf_file" else b for b in backend
-                ]
+                )
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}
