@@ -3,7 +3,6 @@ import warnings
 from collections.abc import Mapping
 from itertools import chain
 from math import prod
-from pathlib import Path
 
 import numpy as np
 
@@ -2201,6 +2200,8 @@ class Dataset(Group):
             read_functions = _read_functions
         else:
             # Restrict the reading to selected backends
+            from pathlib import Path
+
             if isinstance(backend, (str, Path)):
                 backend = (backend,)
             else:
