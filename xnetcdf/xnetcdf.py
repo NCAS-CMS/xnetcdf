@@ -2214,19 +2214,6 @@ class Dataset(Group):
                 )
                 # Change 'netcdf_file' to 'scipy' for now (see the
                 # definition of `xnetcdf.backends`).
-                backend = tuple(
-                    "scipy" if b == "netcdf_file" else b for b in backend
-                )
-
-            if "netcdf_file" in backend:
-                warnings.warn(
-                    "Backend 'netcdf_file' was deprecated at version 0.4.0. "
-                    "Use backend 'scipy' instead",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
-                # Change 'netcdf_file' to 'scipy' for now (see the
-                # definition of `xnetcdf.backends`).
                 backend = [
                     "scipy" if b == "netcdf_file" else b for b in backend
                 ]
