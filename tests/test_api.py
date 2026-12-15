@@ -1273,13 +1273,19 @@ def test_xnetcdf_zarr_dimension_search(data_dir):
     dataset = data_dir / "test.zarr3"
     # Test different search strategies
     for strategy in ["closest_ancestor", "furthest_ancestor", "local"]:
-        options = {"cf_mapping": {"dimension_search": strategy}}
+        options = {
+            "open": {"mode": "r"},
+            "cf_mapping": {"dimension_search": strategy},
+        }
         with xnetcdf.Dataset(dataset, zarr_options=options) as p:
             assert p.backend_api == "zarr"
             assert p._zarr_dimension_search == strategy
 
         # The input is not modified
-        assert options == {"cf_mapping": {"dimension_search": strategy}}
+        assert options == {
+            "open": {"mode": "r"},
+            "cf_mapping": {"dimension_search": strategy},
+        }
 
     with xnetcdf.Dataset(dataset) as p:
         assert p._zarr_dimension_search == "closest_ancestor"
@@ -1312,7 +1318,7 @@ def test_xnetcdf_zarr_deprecated_options(data_dir):
 def test_xnetcdf_netcdf_file_options_deprecated(data_dir):
     """Test netcdf_file_options is recast to scipy_options."""
     dataset = data_dir / "test1.nc3"
-    with pytest.warns(DeprecationWarning, match="scipy_options"):
+    with pytest.warns(DeprecationWarning, match="netcdf_file_options"):
         with xnetcdf.Dataset(
             dataset, backend="scipy", netcdf_file_options={"version": 1}
         ) as p:

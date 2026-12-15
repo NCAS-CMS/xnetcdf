@@ -44,7 +44,7 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy`
-- `grfive` (GRIB)
+- `grfive`
 - `xarray`
 - `h5py`
 

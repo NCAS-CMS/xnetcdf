@@ -1,4 +1,5 @@
 import warnings
+
 from collections.abc import Mapping
 from itertools import chain
 from math import prod
@@ -564,7 +565,7 @@ class Variable(Mixin, Mixin2):
         match self.backend_api:
             case "scipy":
                 # Need to copy the numpy array returned by
-                # `scipy.io.netcdf_file with mmap=True. See the
+                # `scipy.io.netcdf_file` with mmap=True. See the
                 # comments in `scipy_close` for details.
                 array = array.copy()
             case "xarray":
@@ -2023,12 +2024,12 @@ class Dataset(Group):
         scipy_options: `dict` or `None`, optional
             Keyword arguments that are passed to
             `scipy.io.netcdf_file` when opening a dataset with the
-            ``'scipy'`` backend. Setting to `None` (the default)
-            is equivalent to providing an empty dictionary. The
-            keyword arguments ``mode='r'`` and ``mmap=True`` are
-            always automatically applied, even when not provided, and
-            can't be set to different values. The ``filename``
-            argument can not be provided.
+            ``'scipy'`` backend. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary. The keyword
+            arguments ``mode='r'`` and ``mmap=True`` are always
+            automatically applied, even when not provided, and can't
+            be set to different values. The ``filename`` argument can
+            not be provided.
 
         netcdf_file_options: `dict` or `None`, optional
             Deprecated at version 0.4.0. Use *scipy_options*
@@ -2062,11 +2063,11 @@ class Dataset(Group):
             argument can not be provided.
 
         zarr_options: `dict` or `None`, optional
-            Options that are used when opening a dataset with the
-            ``'zarr'`` backend. Setting to `None` (the default) is
-            equivalent to providing an empty dictionary. The options
-            are in separate sections, each specified wit hthe
-            following keys:
+            Keyword arguments that are passed to `zarr.open` when
+            opening a dataset with the ``'zarr'`` backend. Setting to
+            `None` (the default) is equivalent to providing an empty
+            dictionary. The options are in separate sections, each
+            specified with the following keys:
 
             * ``'open'``: A `dict` of keyword arguments that are
               passed to `zarr.open`. The keyword argument ``mode='r'``
@@ -2143,6 +2144,7 @@ class Dataset(Group):
         verbose=0,
         netcdf_file_options=None,
     ):
+        # Options for the different backend read functions
         if netcdf_file_options is not None:
             warnings.warn(
                 "netcdf_file_options was deprecated at version 0.4.0. "
@@ -2157,7 +2159,6 @@ class Dataset(Group):
 
             scipy_options = netcdf_file_options
 
-        # Options for the different backend read functions
         read_options = {}
         if pyfive_options:
             read_options["pyfive"] = pyfive_options
@@ -2201,6 +2202,21 @@ class Dataset(Group):
             # Restrict the reading to selected backends
             if isinstance(backend, str):
                 backend = (backend,)
+            else:
+                backend = tuple(backend)
+
+            if "netcdf_file" in backend:
+                warnings.warn(
+                    "Backend 'netcdf_file' was deprecated at version 0.4.0. "
+                    "Use backend 'scipy' instead",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                # Change 'netcdf_file' to 'scipy' for now (see the
+                # definition of `xnetcdf.backends`).
+                backend = tuple(
+                    "scipy" if b == "netcdf_file" else b for b in backend
+                )
 
             if "netcdf_file" in backend:
                 warnings.warn(
