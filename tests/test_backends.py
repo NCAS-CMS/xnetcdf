@@ -215,6 +215,23 @@ def test_zarr3_2(data_dir):
         )
 
 
+def test_zarr_icechunk(data_dir):
+    """Test an icechunk store passed to the zarr backend."""
+    icechunk = pytest.importorskip("icechunk")
+
+    repo = icechunk.Repository.open(
+        icechunk.local_filesystem_storage(str(data_dir / "test2.icechunk"))
+    )
+    store = repo.readonly_session("main").store
+    with xnetcdf.Dataset(store) as nc:
+        assert nc.backend_api == "zarr"
+        assert nc.dataset_name.startswith("<icechunk snapshot ")
+        assert set(nc.variables) == {"x", "t", "time"}
+        assert nc.variables["t"].shape == (3, 4)
+        assert nc.variables["t"].dimensions == ("time", "x")
+        assert (nc.variables["t"][1] == np.arange(4.0) + 4).all()
+
+
 def test_zarr_unrecognised_store_name():
     """The name of a Group in an unrecognised store is a placeholder."""
     import zarr

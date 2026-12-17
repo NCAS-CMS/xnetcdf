@@ -71,6 +71,14 @@ def get_dataset_name_and_protocol(dataset):
         if not isinstance(dataset_name, str):
             dataset_name = str(dataset_name)
 
+        if (
+            not dataset_name
+            and getattr(get_library(dataset), "__name__", "") == "icechunk"
+        ):
+            # An icechunk store does not know the location of its
+            # repository, so identify it by its snapshot instead.
+            dataset_name = f"<icechunk snapshot {dataset.session.snapshot_id}>"
+
         if not dataset_name:
             dataset_name = "<file-or-directory-like>"
 

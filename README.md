@@ -75,6 +75,8 @@ supported backends (shown in brackets) are:
 - [UK Met Office fields file](https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf)
   (`umfive`)
 - [GRIB](https://library.wmo.int/idurl/4/35625) (`grfive`)
+- [Icechunk](https://icechunk.io/en/stable/reference/spec-v2-1)
+  (`zarr`, `xarray`)
 - [Kerchunk](https://fsspec.github.io/kerchunk) (`zarr`, `xarray`)
 
 ### Dataset definitions

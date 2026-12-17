@@ -3,6 +3,8 @@ Version 0.4.0
 
 **2026-12-??**
 
+* Include Icechunk as a dataset format
+  (https://github.com/NCAS-CMS/xnetcdf/issues/35)
 * Include GRIB as a dataset format, read by `grfive`
   (https://github.com/NCAS-CMS/xnetcdf/issues/34)
 * Move the ``zarr_dimension_search`` keyword into ``zarr_options``

@@ -70,6 +70,8 @@ supported backends (shown in brackets) are:
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
   (`netCDF4`, `scipy`)
 - `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`grfive`)
+- `Icechunk <https://icechunk.io/en/stable/reference/spec-v2-1/>`_
+  (`zarr`, `xarray`)
 - `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions
@@ -89,7 +91,7 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `grfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+  `netCDF4.Dataset`, `scipy.io.netcdf_file`, `grfive.File`,
   `xarray.Dataset`, `xarray.DataTree`, and `h5py.File`.
 
 - Any object ``x`` that accesses the dataset and has the same API as

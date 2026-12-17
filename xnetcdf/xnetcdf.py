@@ -1819,7 +1819,8 @@ class Dataset(Group):
 
     Supported dataset formats that can be read by at least one of the
     supported backends are: netCDF-4, netCDF-3, Zarr v3, Zarr v2, UK
-    Met Office PP, UK Met Office fields file, GRIB, and Kerchunk.
+    Met Office PP, UK Met Office fields file, GRIB, Icechunk, and
+    Kerchunk.
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
@@ -1897,6 +1898,8 @@ class Dataset(Group):
             * A directory-like object that accesses the dataset (such
               as `fsspec.mapping.FSMap`)
 
+            * An `icechunk.IcechunkStore` object.
+
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
               `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
@@ -1933,18 +1936,19 @@ class Dataset(Group):
             typically read by default (even though are some backends
             can read more other formats, too), are:
 
-            ============  ========  =========================
+            ============  ========  ===========================
             Backend       Library   Dataset formats
-            ============  ========  =========================
+            ============  ========  ===========================
             ``'pyfive'``  `pyfive`  netCDF-4
-            ``'zarr'``    `zarr`    Zarr v3, Zarr v2, Kerchunk
+            ``'zarr'``    `zarr`    Zarr v3, Zarr v2, Icechunk,
+                                    Kerchunk
             ``'umfive'``  `umfive`  PP, fields file
             ``'netCDF4'`` `netCDF4  netCDF-4, netCDF-3
             ``'scipy'``   `scipy`   netCDF-3
             ``'grfive'``  `grfive`  GRIB
             ``'xarray'``  `xarray`  Kerchunk
             ``'h5py'``    `h5py`    netCDF-4
-            ============  ========  =========================
+            ============  ========  ===========================
 
             Performance may be improved by specifying a backend
             library, as this reduces or removes unsuccessful dataset
@@ -2079,10 +2083,11 @@ class Dataset(Group):
               interpretation of the dataset.
 
               The ``'dimension_search'`` key specifies how to
-              interpret a Zarr or Kerchunk dataset dimension name that
-              contains no group-separator characters (such as ``dim``;
-              as opposed to ``group/dim``, ``/group/dim``, ``../dim``,
-              etc.), and may take the following values:
+              interpret a Zarr, Icechunk, or Kerchunk dataset
+              dimension name that contains no group-separator
+              characters (such as ``dim``; as opposed to
+              ``group/dim``, ``/group/dim``, ``../dim``, etc.), and
+              may take the following values:
 
               * ``'closest_ancestor'``: This is the default and is the
                 behaviour defined by the CF conventions (section 2.7
