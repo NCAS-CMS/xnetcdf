@@ -10,7 +10,7 @@ from .utils_general import (
 )
 
 
-_ZARR_SECTIONS = ("open", "mapping")
+_ZARR_SECTIONS = ("open", "cf_mapping")
 _ZARR_MAPPING_KEYS = ("dimension_search",)
 _DEFAULT_DIMENSION_SEARCH = "closest_ancestor"
 
@@ -51,24 +51,24 @@ def zarr_get_dataset_name(z):
     store = z.store_path.store
     node_path = z.store_path.path or ""
 
-    # Case 1: Standard local storage
+    # Standard local storage
     if isinstance(store, LocalStore):
         # store.root is a pathlib.Path or string representing the
         # absolute local directory
         base_path = os.path.abspath(str(store.root))
         return join_paths(base_path, node_path)
 
-    # Case 2: Memory storage
+    # Memory storage
     elif isinstance(store, MemoryStore):
         return join_paths("memory://", node_path)
 
-    # Case 3: Zip archive storage
+    # Zip archive storage
     elif isinstance(store, ZipStore):
         # store.path is the path to the physical .zip container file
         base_path = os.path.abspath(str(store.path))
         return f"zip://{join_paths(base_path, node_path)}"
 
-    # Case 4: Fsspec-backed storage (S3, GCS, HTTP, etc.)
+    # Fsspec-backed storage (S3, GCS, HTTP, etc.)
     elif isinstance(store, FsspecStore) or hasattr(store, "fs"):
         protocol = store.fs.protocol
         # fsspec protocol can sometimes be a tuple/list
@@ -84,7 +84,7 @@ def zarr_get_dataset_name(z):
 
         return f"{protocol}://{join_paths(base_path, node_path)}"
 
-    # Case 5: ObjectStore backends (rust obstore drivers)
+    # ObjectStore backends (rust obstore drivers)
     elif isinstance(store, ObjectStore) or hasattr(store, "_store"):
         # The internal obstore instance is held in store._store
         backend = store._store
@@ -115,7 +115,7 @@ def zarr_get_dataset_name(z):
                 os.path.abspath(str(base_path)), combined_subpath
             )
 
-    # Case 6: Fallback for customized stores
+    # Fallback for customized stores
     path_str = str(z.store_path)
 
     # Clean up standard variations if the generic string started with
@@ -337,13 +337,13 @@ def zarr_parse_options(options, dimension_search=None):
     ``zarr_dimension_search`` parameter of `xnetcdf.Dataset`), and a
     flat dictionary of `zarr.open` keywords.
 
-    versionadded:: NEXTVERSION
+    versionadded:: 0.4.0
 
     :Parameters:
 
         options: `dict` or `None`
             The ``zarr_options``, with any of the sections ``'open'``
-            and ``'mapping'``. See `xnetcdf.Dataset`.
+            and ``'cf_mapping'``. See `xnetcdf.Dataset`.
 
         dimension_search: `str` or `None`
             The deprecated ``zarr_dimension_search``, or `None` if it
@@ -386,32 +386,32 @@ def zarr_parse_options(options, dimension_search=None):
 
         sections[name] = dict(section)
 
-    mapping = sections["mapping"]
-    unknown = sorted(set(mapping).difference(_ZARR_MAPPING_KEYS))
+    cf_mapping = sections["cf_mapping"]
+    unknown = sorted(set(cf_mapping).difference(_ZARR_MAPPING_KEYS))
     if unknown:
         raise ValueError(
-            f"Invalid zarr_options['mapping'] key(s) {unknown}. "
+            f"Invalid zarr_options['cf_mapping'] key(s) {unknown}. "
             f"Valid keys are {_ZARR_MAPPING_KEYS}"
         )
 
     if dimension_search is not None:
         warnings.warn(
             "The zarr_dimension_search parameter is deprecated. Use "
-            "zarr_options={'mapping': {'dimension_search': ...}} instead",
+            "zarr_options={'cf_mapping': {'dimension_search': ...}} instead",
             DeprecationWarning,
             stacklevel=3,
         )
-        if "dimension_search" in mapping:
+        if "dimension_search" in cf_mapping:
             raise ValueError(
                 "Can't set both zarr_dimension_search and "
-                "zarr_options['mapping']['dimension_search']"
+                "zarr_options['cf_mapping']['dimension_search']"
             )
 
-        mapping["dimension_search"] = dimension_search
+        cf_mapping["dimension_search"] = dimension_search
 
     return (
         sections["open"],
-        mapping.get("dimension_search", _DEFAULT_DIMENSION_SEARCH),
+        cf_mapping.get("dimension_search", _DEFAULT_DIMENSION_SEARCH),
     )
 
 

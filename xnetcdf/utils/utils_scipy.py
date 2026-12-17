@@ -7,7 +7,7 @@ def scipy_close(root):
     """Close the dataset opened with `scipy.io.netcdf_file`.
 
     It is assumed, but not checked, that the backend is indeed
-    `scipy`.
+    `scipy.io.netcdf_file`.
 
     :Parameters:
 
@@ -69,13 +69,14 @@ def scipy_read(dataset, options):
              interpreted.
 
         options: `dict`
-            Additional keyword parameters to pass to `netcdf_file`.
+            Additional keyword parameters to pass to
+            `scipy.io.netcdf_file`.
 
     :Returns:
 
         (`scipy.io.netcdf_file`, `dict`, library)
             The opened dataset, the dataset's global attributes, and
-            the `scipy` library itself.
+            the `scipy.io.netcdf_file` library itself.
 
     """
     from scipy.io import netcdf_file
@@ -129,7 +130,7 @@ def scipy_read(dataset, options):
 
 
 def scipy_parse_group_structure(group):
-    """Parse the group structure for the `scipy` backend.
+    """Parse the group structure for the `scipy.io.netcdf_file` backend.
 
     Parses variables, dimensions in the root. There are no
     sub-groups in netCDF-3.

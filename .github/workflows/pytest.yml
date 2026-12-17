@@ -55,6 +55,7 @@ jobs:
           pip list
       - name: Test with pytest
         run: |
-          pytest -n 2
-      # Pop coverage at a later stage
-      # - uses: codecov/codecov-action@v7.0.0
+          pytest -n 2 --cov --cov-branch --cov-report=xml
+      - uses: codecov/codecov-action@v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_SECRET }}

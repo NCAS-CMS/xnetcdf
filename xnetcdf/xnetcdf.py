@@ -1,4 +1,5 @@
 import warnings
+
 from collections.abc import Mapping
 from itertools import chain
 from math import prod
@@ -564,7 +565,7 @@ class Variable(Mixin, Mixin2):
         match self.backend_api:
             case "scipy":
                 # Need to copy the numpy array returned by
-                # `scipy.io.netcdf_file with mmap=True. See the
+                # `scipy.io.netcdf_file` with mmap=True. See the
                 # comments in `scipy_close` for details.
                 array = array.copy()
             case "xarray":
@@ -1897,7 +1898,7 @@ class Dataset(Group):
             * A directory-like object that accesses the dataset (such
               as `fsspec.mapping.FSMap`)
 
-            * An `icechunk.IcechunkStore`.
+            * An `icechunk.IcechunkStore` object.
 
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
@@ -1931,28 +1932,28 @@ class Dataset(Group):
             object, then that backend must be one of the backends
             identified by the *backend* parameter.
 
-            Performance may be improved by specifying a backend
-            library, as this reduces or removes unsuccessful dataset
-            read attempts, which can be expensive, especially for
-            remote datasets.
-
             The available backends, and the formats they would
             typically read by default (even though are some backends
             can read more other formats, too), are:
 
-            =================  ======================  ===================
-            Backend            Library                 Dataset formats
-            =================  ======================  ===================
-            ``'pyfive'``       `pyfive`                netCDF-4
-            ``'zarr'``         `zarr`                  Zarr v3, Zarr v2,
-                                                       Icechunk, Kerchunk
-            ``'umfive'``       `umfive`                PP, fields file
-            ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
-            ``'scipy'``        `scipy`                 netCDF-3
-            ``'grfive'``       `grfive`                GRIB
-            ``'xarray'``       `xarray`                Kerchunk
-            ``'h5py'``         `h5py`                  netCDF-4
-            =================  ======================  ===================
+            ============  ========  ===========================
+            Backend       Library   Dataset formats
+            ============  ========  ===========================
+            ``'pyfive'``  `pyfive`  netCDF-4
+            ``'zarr'``    `zarr`    Zarr v3, Zarr v2, Icechunk,
+                                    Kerchunk
+            ``'umfive'``  `umfive`  PP, fields file
+            ``'netCDF4'`` `netCDF4  netCDF-4, netCDF-3
+            ``'scipy'``   `scipy`   netCDF-3
+            ``'grfive'``  `grfive`  GRIB
+            ``'xarray'``  `xarray`  Kerchunk
+            ``'h5py'``    `h5py`    netCDF-4
+            ============  ========  ===========================
+
+            Performance may be improved by specifying a backend
+            library, as this reduces or removes unsuccessful dataset
+            read attempts, which can be expensive, especially for
+            remote datasets.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
@@ -2013,6 +2014,8 @@ class Dataset(Group):
             can't be set to a different value. The ``filename``
             argument can not be provided.
 
+            .. versionadded:: 0.4.0
+
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`
             when opening a dataset with the ``'netCDF4'``
@@ -2025,12 +2028,12 @@ class Dataset(Group):
         scipy_options: `dict` or `None`, optional
             Keyword arguments that are passed to
             `scipy.io.netcdf_file` when opening a dataset with the
-            ``'scipy'`` backend. Setting to `None` (the default)
-            is equivalent to providing an empty dictionary. The
-            keyword arguments ``mode='r'`` and ``mmap=True`` are
-            always automatically applied, even when not provided, and
-            can't be set to different values. The ``filename``
-            argument can not be provided.
+            ``'scipy'`` backend. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary. The keyword
+            arguments ``mode='r'`` and ``mmap=True`` are always
+            automatically applied, even when not provided, and can't
+            be set to different values. The ``filename`` argument can
+            not be provided.
 
         netcdf_file_options: `dict` or `None`, optional
             Deprecated at version 0.4.0. Use *scipy_options*
@@ -2064,26 +2067,27 @@ class Dataset(Group):
             argument can not be provided.
 
         zarr_options: `dict` or `None`, optional
-            Options that are used when opening a dataset with the
-            ``'zarr'`` backend. Setting to `None` (the default) is
-            equivalent to providing an empty dictionary. The options
-            are in separate sections, each specified wit hthe
-            following keys:
+            Keyword arguments that are passed to `zarr.open` when
+            opening a dataset with the ``'zarr'`` backend. Setting to
+            `None` (the default) is equivalent to providing an empty
+            dictionary. The options are in separate sections, each
+            specified with the following keys:
 
-            * ``'open'``: A dictionary of of keyword arguments that
-              are passed to `zarr.open`. The keyword argument
-              ``mode='r'`` is always automatically applied, even when
-              not provided, and can't be set to a different value. The
-              ``store`` argument can not be provided.
+            * ``'open'``: A `dict` of keyword arguments that are
+              passed to `zarr.open`. The keyword argument ``mode='r'``
+              is always automatically applied, even when not provided,
+              and can't be set to a different value. The ``store``
+              argument can not be provided.
 
-            * ``'cf_mapping'``: Options for the interpretation of the
-              dataset.
+            * ``'cf_mapping'``: A `dict` of options for the
+              interpretation of the dataset.
 
-              ``'dimension_search'`` is how to interpret a Zarr,
-              Icechunk, or Kerchunk dataset dimension name that
-              contains no group-separator characters (such as ``dim``;
-              as opposed to ``group/dim``, ``/group/dim``, ``../dim``,
-              etc.), and may take the following values:
+              The ``'dimension_search'`` key specifies how to
+              interpret a Zarr, Icechunk, or Kerchunk dataset
+              dimension name that contains no group-separator
+              characters (such as ``dim``; as opposed to
+              ``group/dim``, ``/group/dim``, ``../dim``, etc.), and
+              may take the following values:
 
               * ``'closest_ancestor'``: This is the default and is the
                 behaviour defined by the CF conventions (section 2.7
@@ -2115,7 +2119,7 @@ class Dataset(Group):
             True}}, 'cf_mapping': {'dimension_search': 'local'}}``
 
         zarr_dimension_search: `str` or `None`, optional
-            Deprecated at version NEXTVERSION. Use
+            Deprecated at version 0.4.0. Use
             ``zarr_options={'cf_mapping': {'dimension_search': ...}}``
             instead.
 
@@ -2145,6 +2149,7 @@ class Dataset(Group):
         verbose=0,
         netcdf_file_options=None,
     ):
+        # Options for the different backend read functions
         if netcdf_file_options is not None:
             warnings.warn(
                 "netcdf_file_options was deprecated at version 0.4.0. "
@@ -2159,7 +2164,6 @@ class Dataset(Group):
 
             scipy_options = netcdf_file_options
 
-        # Options for the different backend read functions
         read_options = {}
         if pyfive_options:
             read_options["pyfive"] = pyfive_options
@@ -2167,6 +2171,7 @@ class Dataset(Group):
         zarr_options, zarr_dimension_search = zarr_parse_options(
             zarr_options, zarr_dimension_search
         )
+
         if zarr_options:
             read_options["zarr"] = zarr_options
 
@@ -2200,8 +2205,12 @@ class Dataset(Group):
             read_functions = _read_functions
         else:
             # Restrict the reading to selected backends
-            if isinstance(backend, str):
+            from pathlib import Path
+
+            if isinstance(backend, (str, Path)):
                 backend = (backend,)
+            else:
+                backend = tuple(backend)
 
             if "netcdf_file" in backend:
                 warnings.warn(
@@ -2212,9 +2221,9 @@ class Dataset(Group):
                 )
                 # Change 'netcdf_file' to 'scipy' for now (see the
                 # definition of `xnetcdf.backends`).
-                backend = [
+                backend = tuple(
                     "scipy" if b == "netcdf_file" else b for b in backend
-                ]
+                )
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}
