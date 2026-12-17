@@ -34,8 +34,9 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy`
-- `h5py`
+- `grfive`
 - `xarray`
+- `h5py`
 
 By default, `xnetcdf` will attempt to open a dataset with each of
 these backends in turn, in the order given above, returning the
@@ -53,22 +54,23 @@ supported backends (shown in brackets) are:
 
 - `netCDF-4
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`pyfive`, `zarr`, `netCDF4`, `h5py`, `xarray`)
-- `netCDF-3
-  <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`netCDF4`, `scipy`)
+  (`pyfive`, `netCDF4`, `xarray`, `h5py`)
 - `Zarr v3
   <https://zarr-specs.readthedocs.io/en/latest/specs.html>`_
   (`zarr`, `xarray`)
 - `Zarr v2 <https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html>`_ 
   (`zarr`, `netCDF4`, `xarray`)
-- `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 - `UK Met Office PP
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
 - `UK Met Office fields file
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
+- `netCDF-3
+  <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
+  (`netCDF4`, `scipy`)
+- `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`grfive`)
+- `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions
 ^^^^^^^^^^^^^^^^^^^
@@ -87,8 +89,8 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `netCDF4.Dataset`, `scipy.io.netcdf_file`, `h5py.File`,
-  `xarray.Dataset`, and `xarray.DataTree`.
+  `grfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+  `xarray.Dataset`, `xarray.DataTree`, and `h5py.File`.
 
 - Any object ``x`` that accesses the dataset and has the same API as
   one of the allowed backend objects. In pratice, this means any

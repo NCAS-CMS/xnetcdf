@@ -163,10 +163,7 @@ def _undecode_cf_dataset(ds):
     """
     import xarray
     from xarray.coding.strings import check_vlen_dtype
-    from xarray.conventions import (
-        _update_bounds_encoding,
-        encode_cf_variable,
-    )
+    from xarray.conventions import _update_bounds_encoding, encode_cf_variable
 
     attrs = dict(ds.attrs)
     coordinates = ds.encoding.get("coordinates")

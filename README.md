@@ -44,8 +44,9 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy`
-- `h5py`
+- `grfive`
 - `xarray`
+- `h5py`
 
 By default, `xnetcdf` will attempt to open a dataset with each of
 these backends in turn, in the order given above, returning the
@@ -69,11 +70,12 @@ supported backends (shown in brackets) are:
   (`zarr`, `xarray`)
 - [Zarr v2](https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html)
   (`zarr`, `netCDF4`, `xarray`)
-- [Kerchunk](https://fsspec.github.io/kerchunk) (`zarr`, `xarray`)
 - [UK Met Office PP](https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf)
   (`umfive`)
 - [UK Met Office fields file](https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf)
   (`umfive`)
+- [GRIB](https://library.wmo.int/idurl/4/35625) (`grfive`)
+- [Kerchunk](https://fsspec.github.io/kerchunk) (`zarr`, `xarray`)
 
 ### Dataset definitions
 
@@ -91,8 +93,8 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `netCDF4.Dataset`, `scipy.io.netcdf_file`, `h5py.File`,
-  `xarray.Dataset`, and `xarray.DataTree`.
+  `netCDF4.Dataset`, `scipy.io.netcdf_file`, `grfive.File`,
+  `xarray.Dataset`, `xarray.DataTree`, and `h5py.File`
 
 - Any object ``x`` that accesses the dataset and has the same API as
   one of the allowed backend objects. In pratice, this means any
@@ -142,17 +144,20 @@ for more information and examples.
 
 ## Dependencies
 
-`xnetcdf` is tested against Python versions 3.10 to 3.14.  It may
-also work with other Python versions.
+`xnetcdf` is tested against Python versions 3.11 to 3.15. It may also
+work with other Python versions.
 
-The only dependency required run the software, besides Python, is
-`numpy`.
+The only library needed to import `xnetcdf`, besides Python, is
+`numpy` (version 2.0.0 or later). Each of the backend libraries
+`pyfive`, `zarr`, `umfive`, `netCDF4`, `scipy`, `grfive`, `xarray`,
+and `h5py` is only imported when that backend is used to read a
+dataset, so it is not a problem, in general, if a backend library is
+not importable it just reduces the size of the pool of backends that
+are available for reading a dataset.
 
-However, each of the backend libraries `pyfive`, `netCDF4`, `zarr`,
-`scipy`, `xarray`, `umfive`, and `h5py` can only be
-used if it also installed. It is not a problem, in general, if a
-backend library is not installed, as it just reduces the size of the
-pool of backends that are available for reading a dataset.
+Nonetheless, installing `xnetcdf` also installs all of the backend
+libraries, so that any supported format can be read without further
+steps. `xnetcdf` can be installed using ``pip`` using the command:
 
 ## Installation
 
@@ -160,12 +165,6 @@ xnetcdf can be installed using `pip` using the command:
 
 ``` shell
 $ pip install xnetcdf
-```
-
-or, to also install all of the backend libraries:
-
-``` shell
-$ pip install xnetcdf[all]
 ```
 
 `conda` packages, which also install all of the backend libraries, are

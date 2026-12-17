@@ -10,17 +10,18 @@ from .utils import (
     NetCDFError,
     cdl_format,
     get_dimensions_from_defining_group,
+    grfive_read,
     h5py_read,
     hdf5_dimension_names,
     hdf5_parse_group_structure,
     netCDF4_parse_group_structure,
     netCDF4_read,
+    parse_attributes,
+    pyfive_read,
     scipy_close,
     scipy_dtype,
     scipy_parse_group_structure,
     scipy_read,
-    parse_attributes,
-    pyfive_read,
     umfive_read,
     xarray_parse_group_structure,
     xarray_read,
@@ -42,8 +43,9 @@ _read_functions = {
     "umfive": umfive_read,
     "netCDF4": netCDF4_read,
     "scipy": scipy_read,
-    "h5py": h5py_read,
+    "grfive": grfive_read,
     "xarray": xarray_read,
+    "h5py": h5py_read,
 }
 
 # Include 'netcdf_file' to ease the transition to 'scipy' for upstream
@@ -90,7 +92,8 @@ class Mixin:
             `str`
                 The name of the backend API, one of ``'pyfive'``,
                 ``'zarr'``, ``'umfive'``, ``'netCDF4'``,
-                ``'scipy'``, ``'h5py'``, and ``'xarray'``.
+                ``'scipy'``, ``'grfive'``, ``'xarray'``, and
+                ``'h5py'``
 
         """
         return self.root._backend_api
@@ -1815,14 +1818,14 @@ class Dataset(Group):
     :Dataset formats:
 
     Supported dataset formats that can be read by at least one of the
-    supported backends are: netCDF-4, netCDF-3, Zarr v3, Zarr v2,
-    Kerchunk, UK Met Office PP, and UK Met Office fields file.
+    supported backends are: netCDF-4, netCDF-3, Zarr v3, Zarr v2, UK
+    Met Office PP, UK Met Office fields file, GRIB, and Kerchunk.
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
     `umfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
-    `h5py.File`, `xarray.Dataset`, and `xarray.DataTree`. See the
-    *dataset* parameter for details.
+    `grfive.File`, `xarray.Dataset`, `xarray.DataTree`, and
+    `h5py.File`, and . See the *dataset* parameter for details.
 
     :Dataset definition:
 
@@ -1897,8 +1900,8 @@ class Dataset(Group):
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
               `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
-              `scipy.io.netcdf_file`, `h5py.File`, `xarray.Dataset`,
-              and `xarray.DataTree`.
+              `scipy.io.netcdf_file`, `grfive.File`, `xarray.Dataset`,
+              `xarray.DataTree`, and `h5py.File`.
 
             * Any object ``x`` that defines a dataset and has the same
               API as one of the allowed backend objects. In practice,
@@ -1919,36 +1922,34 @@ class Dataset(Group):
             By default *backend* is `None`, which is equivalent to
             providing the ordered sequence of backends:
 
-            ``('pyfive', 'zarr' 'umfive', 'netCDF4', 'scipy',
-            'h5py', 'xarray')``
+            ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'scipy',
+            'grfive', 'xarray', 'h5py')``
 
             If the dataset is given as a (subclass of a) backend
             object, then that backend must be one of the backends
             identified by the *backend* parameter.
 
+            The available backends, and the formats they would
+            typically read by default (even though are some backends
+            can read more other formats, too), are:
+
+            ============  ========  =========================
+            Backend       Library   Dataset formats
+            ============  ========  =========================
+            ``'pyfive'``  `pyfive`  netCDF-4
+            ``'zarr'``    `zarr`    Zarr v3, Zarr v2, Kerchunk
+            ``'umfive'``  `umfive`  PP, fields file
+            ``'netCDF4'`` `netCDF4  netCDF-4, netCDF-3
+            ``'scipy'``   `scipy`   netCDF-3
+            ``'grfive'``  `grfive`  GRIB
+            ``'xarray'``  `xarray`  Kerchunk
+            ``'h5py'``    `h5py`    netCDF-4
+            ============  ========  =========================
+
             Performance may be improved by specifying a backend
             library, as this reduces or removes unsuccessful dataset
             read attempts, which can be expensive, especially for
             remote datasets.
-
-            The available backends, and the formats they can read,
-            are:
-
-            =============  ======================  ===================
-            Backend        Library                 Dataset formats
-            =============  ======================  ===================
-            ``'pyfive'``   `pyfive`                netCDF-4
-            ``'zarr'``     `zarr`                  Zarr, Kerchunk
-            ``'umfive'``   `umfive`                PP, fields file
-            ``'netCDF4'``  `netCDF4`               netCDF-4, netCDF-3
-            ``'scipy'``    `scipy.io.netcdf_file`  netCDF-3
-            ``'h5py'``     `h5py`                  netCDF-4
-            ``'xarray'``   `xarray`                netCDF-4, netCDF-3,
-                                                   Zarr, Kerchunk
-            =============  ======================  ===================
-
-            Note that the `xarray` library is itself an interface to
-            other backends.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
@@ -1999,6 +2000,17 @@ class Dataset(Group):
             always automatically applied, even when not provided, and
             can't be set to a different value. The ``filename``
             argument can not be provided.
+
+        grfive_options: `dict` or `None`, optional
+            Keyword arguments that are passed to `grfive.File` when
+            opening a dataset with the ``'grfive'`` backend. Setting
+            to `None` (the default) is equivalent to providing an
+            empty dictionary. The keyword argument ``mode='r'`` is
+            always automatically applied, even when not provided, and
+            can't be set to a different value. The ``filename``
+            argument can not be provided.
+
+            .. versionadded:: 0.4.0
 
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`
@@ -2122,9 +2134,10 @@ class Dataset(Group):
         structural_metadata_strategy="minimal",
         pyfive_options=None,
         umfive_options=None,
+        grfive_options=None,
         h5py_options=None,
-        netCDF4_options=None,
         scipy_options=None,
+        netCDF4_options=None,
         xarray_options=None,
         zarr_options=None,
         zarr_dimension_search=None,
@@ -2157,9 +2170,6 @@ class Dataset(Group):
         if zarr_options:
             read_options["zarr"] = zarr_options
 
-        if xarray_options:
-            read_options["xarray"] = xarray_options
-
         if umfive_options:
             read_options["umfive"] = umfive_options
 
@@ -2168,6 +2178,12 @@ class Dataset(Group):
 
         if scipy_options:
             read_options["scipy"] = scipy_options
+
+        if grfive_options:
+            read_options["grfive"] = grfive_options
+
+        if xarray_options:
+            read_options["xarray"] = xarray_options
 
         if h5py_options:
             read_options["h5py"] = h5py_options
@@ -2184,7 +2200,9 @@ class Dataset(Group):
             read_functions = _read_functions
         else:
             # Restrict the reading to selected backends
-            if isinstance(backend, str):
+            from pathlib import Path
+
+            if isinstance(backend, (str, Path)):
                 backend = (backend,)
             else:
                 backend = tuple(backend)

@@ -215,6 +215,20 @@ def test_zarr3_2(data_dir):
         )
 
 
+def test_zarr_unrecognised_store_name():
+    """The name of a Group in an unrecognised store is a placeholder."""
+    import zarr
+    from zarr.storage import MemoryStore, WrapperStore
+
+    group = zarr.open_group(
+        WrapperStore(MemoryStore()), mode="w", zarr_format=3
+    )
+    group.create_array("x", data=np.arange(3.0), dimension_names=["x"])
+
+    with xnetcdf.Dataset(group) as nc:
+        assert nc.dataset_name == "<zarr-like>"
+
+
 def test_zarr2_1(data_dir):
     """Test Zarr2 functionality."""
     dataset = data_dir / "test1.zarr2"

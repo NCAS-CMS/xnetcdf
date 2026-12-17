@@ -7,6 +7,20 @@ import pytest
 import xnetcdf
 
 
+def test_xnetcdf_default_backend_order():
+    """Check the order in which backends are attempted by default."""
+    assert xnetcdf.xnetcdf.backends[:8] == (
+        "pyfive",
+        "zarr",
+        "umfive",
+        "netCDF4",
+        "scipy",
+        "grfive",
+        "xarray",
+        "h5py",
+    )
+
+
 def test_xnetcdf_attributes(data_dir):
     """Check that attributes are parsed correctly."""
     dataset = data_dir / "test.nc"
@@ -1304,7 +1318,7 @@ def test_xnetcdf_zarr_deprecated_options(data_dir):
 def test_xnetcdf_netcdf_file_options_deprecated(data_dir):
     """Test netcdf_file_options is recast to scipy_options."""
     dataset = data_dir / "test1.nc3"
-    with pytest.warns(DeprecationWarning, match="scipy_options"):
+    with pytest.warns(DeprecationWarning, match="netcdf_file_options"):
         with xnetcdf.Dataset(
             dataset, backend="scipy", netcdf_file_options={"version": 1}
         ) as p:

@@ -7,7 +7,7 @@ def scipy_close(root):
     """Close the dataset opened with `scipy.io.netcdf_file`.
 
     It is assumed, but not checked, that the backend is indeed
-    `'scipy'`.
+    `scipy.io.netcdf_file`.
 
     :Parameters:
 

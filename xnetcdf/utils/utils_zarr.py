@@ -24,7 +24,9 @@ def zarr_get_dataset_name(z):
              The path or URI, such as
              ``'/absolute/local/path/data.zarr'``,
              ``'s3://my-bucket/data.zarr'``,
-             ``'https://example.com/data.zarr'``, ``'memory://'``.
+             ``'https://example.com/data.zarr'``, ``'memory://'``. An
+             empty string is returned for a store of an unrecognised
+             type.
 
     """
     import os
@@ -49,24 +51,24 @@ def zarr_get_dataset_name(z):
     store = z.store_path.store
     node_path = z.store_path.path or ""
 
-    # Case 1: Standard local storage
+    # Standard local storage
     if isinstance(store, LocalStore):
         # store.root is a pathlib.Path or string representing the
         # absolute local directory
         base_path = os.path.abspath(str(store.root))
         return join_paths(base_path, node_path)
 
-    # Case 2: Memory storage
+    # Memory storage
     elif isinstance(store, MemoryStore):
         return join_paths("memory://", node_path)
 
-    # Case 3: Zip archive storage
+    # Zip archive storage
     elif isinstance(store, ZipStore):
         # store.path is the path to the physical .zip container file
         base_path = os.path.abspath(str(store.path))
         return f"zip://{join_paths(base_path, node_path)}"
 
-    # Case 4: Fsspec-backed storage (S3, GCS, HTTP, etc.)
+    # Fsspec-backed storage (S3, GCS, HTTP, etc.)
     elif isinstance(store, FsspecStore) or hasattr(store, "fs"):
         protocol = store.fs.protocol
         # fsspec protocol can sometimes be a tuple/list
@@ -82,7 +84,7 @@ def zarr_get_dataset_name(z):
 
         return f"{protocol}://{join_paths(base_path, node_path)}"
 
-    # Case 5: ObjectStore backends (rust obstore drivers)
+    # ObjectStore backends (rust obstore drivers)
     elif isinstance(store, ObjectStore) or hasattr(store, "_store"):
         # The internal obstore instance is held in store._store
         backend = store._store
@@ -113,7 +115,7 @@ def zarr_get_dataset_name(z):
                 os.path.abspath(str(base_path)), combined_subpath
             )
 
-    # Case 6: Fallback for raw strings or customized stores
+    # Fallback for customized stores
     path_str = str(z.store_path)
 
     # Clean up standard variations if the generic string started with
@@ -124,7 +126,10 @@ def zarr_get_dataset_name(z):
         parts = path_str.split("object_store://")[-1].split("/")
         return "/".join(parts[1:]) if len(parts) > 1 else path_str
 
-    return path_str
+    # An unrecognised store has no path. Return an empty string,
+    # rather than the store's repr (which can be multi-line, as for
+    # icechunk), so that the caller uses a placeholder name.
+    return ""
 
 
 def zarr_dimension_maps(group):

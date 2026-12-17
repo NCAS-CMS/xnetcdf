@@ -35,18 +35,18 @@ dynamic = [
 dependencies = [
     "numpy>=2.0.0",
     "netCDF4",
-    "dask",
-    "fsspec",
     "h5py",
     "scipy",
     "pyfive>=1.3.1",
     "umfive>=0.5.0",
     "zarr>=3.1.3",
     "xarray",
+    "grfive>=0.1.0",
 ]
 
 [project.optional-dependencies]
 test = [
+    "fsspec",
     "h5netcdf",
     "pre-commit",
     "pytest",
