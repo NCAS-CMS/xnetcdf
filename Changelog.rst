@@ -1,7 +1,7 @@
 Version 0.4.0
 -------------
 
-**2026-12-??**
+**2026-12-17**
 
 * Include Icechunk as a dataset format
   (https://github.com/NCAS-CMS/xnetcdf/issues/35)
