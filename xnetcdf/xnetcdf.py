@@ -1936,19 +1936,19 @@ class Dataset(Group):
             typically read by default (even though are some backends
             can read more other formats, too), are:
 
-            =============  ========  ===========================
-            Backend        Library   Dataset formats
-            =============  ========  ===========================
-            ``'pyfive'``   `pyfive`  netCDF-4
-            ``'zarr'``     `zarr`    Zarr v3, Zarr v2, Icechunk,
-                                     Kerchunk
-            ``'umfive'``   `umfive`  PP, fields file
-            ``'netCDF4'``  `netCDF4  netCDF-4, netCDF-3
-            ``'scipy'``    `scipy`   netCDF-3
-            ``'grfive'``   `grfive`  GRIB
-            ``'xarray'``   `xarray`  Kerchunk
-            ``'h5py'``     `h5py`    netCDF-4
-            =============  ========  ===========================
+            =============  =========  ===========================
+            Backend        Library    Dataset formats
+            =============  =========  ===========================
+            ``'pyfive'``   `pyfive`   netCDF-4
+            ``'zarr'``     `zarr`     Zarr v3, Zarr v2, Icechunk,
+                                      Kerchunk
+            ``'umfive'``   `umfive`   PP, fields file
+            ``'netCDF4'``  `netCDF4`  netCDF-4, netCDF-3
+            ``'scipy'``    `scipy`    netCDF-3
+            ``'grfive'``   `grfive`   GRIB
+            ``'xarray'``   `xarray`   Kerchunk
+            ``'h5py'``     `h5py`     netCDF-4
+            =============  =========  ===========================
 
             Performance may be improved by specifying a backend
             library, as this reduces or removes unsuccessful dataset
