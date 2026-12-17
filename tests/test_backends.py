@@ -220,7 +220,7 @@ def test_zarr_icechunk(data_dir):
     icechunk = pytest.importorskip("icechunk")
 
     repo = icechunk.Repository.open(
-        icechunk.local_filesystem_storage(str(data_dir / "test.icechunk"))
+        icechunk.local_filesystem_storage(str(data_dir / "test2.icechunk"))
     )
     store = repo.readonly_session("main").store
     with xnetcdf.Dataset(store) as nc:

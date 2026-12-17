@@ -91,7 +91,7 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `grfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+  `netCDF4.Dataset`, `scipy.io.netcdf_file`, `grfive.File`,
   `xarray.Dataset`, `xarray.DataTree`, and `h5py.File`.
 
 - Any object ``x`` that accesses the dataset and has the same API as
